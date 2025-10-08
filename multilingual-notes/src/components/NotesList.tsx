@@ -1,6 +1,25 @@
+"use client";
+
+import { Note } from "@/domain/Note";
+
+import { useRouter } from "next/navigation";
 import NoteForm from "./NoteForm";
 
-export default function NotesList({ currentUserId, notes }) {
+type NotesListProps = {
+  currentUser: string;
+  notes: Note[];
+  handlePagination?: (page: number) => void;
+};
+
+export default function NotesList({
+  currentUser,
+  notes,
+  handlePagination,
+}: NotesListProps) {
+  const router = useRouter();
+  const selectNode = (note) => {
+    router.push(`/notes/${note.id}`);
+  };
   return (
     <div className="flex border-2 border-slate-500 rounded-xl p-5 gap-5">
       <div className="w-[300px] flex flex-col gap-5  m-2">
@@ -13,20 +32,23 @@ export default function NotesList({ currentUserId, notes }) {
 
           <SearchBar />
         </div>
-        <div className="flex-1 flex flex-col divide-y divide-slate-500">
-          {notes.map((note) => (
-            <div className="hover:bg-green-800 p-2" key={note.id}>
-              <p>{note.title}</p>
-              <p className="text-xs text-slate-400">
-                {note.createdAt.toLocaleString()}
-              </p>
-            </div>
-          ))}
-        </div>
       </div>
 
-      <div>
-        <NoteForm currentUserId={currentUserId} />
+      {(!notes || notes.length === 0) && <NoteForm currentUser={currentUser} />}
+
+      <div className="flex-1 flex flex-col divide-y divide-slate-500">
+        {notes.map((note) => (
+          <div
+            className="hover:bg-green-800 p-2"
+            key={note.id}
+            onClick={() => selectNode(note)}
+          >
+            <p>{note.title}</p>
+            <p className="text-xs text-slate-400">
+              {/* {note.createdAt!.toLocaleString()} */}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -48,5 +70,3 @@ const SearchBar = () => {
     </div>
   );
 };
-
-const NoteDetail = () => {};

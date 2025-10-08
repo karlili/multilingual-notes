@@ -4,9 +4,9 @@ import NotesList from "@/components/NotesList";
 import { getNotesTitle } from "@/db/queries";
 
 export default async function Notes() {
-  const { isAuth, userId, userEmail } = await verifySession();
+  const { userId } = await verifySession();
 
-  const notes = await getNotesTitle(userId as string);
+  const { notes, paginations } = await getNotesTitle(userId as string);
 
   return (
     <div className="p-5 flex flex-col gap-5">

@@ -6,7 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useForm, SubmitHandler } from "react-hook-form";
 
-export default function NoteForm({ currentUserId }) {
+type NoteFormProps = {
+  currentUser: string;
+};
+
+export default function NoteForm({ currentUser }: NoteFormProps) {
   const {
     register,
     handleSubmit,
@@ -20,8 +24,7 @@ export default function NoteForm({ currentUserId }) {
   const onSubmit: SubmitHandler<Note> = async (data: FormData) => {
     const submitData = {
       ...data,
-      userId: currentUserId,
-      createdAt: new Date(),
+      userId: currentUser,
     };
     console.log(submitData);
     try {

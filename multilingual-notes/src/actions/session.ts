@@ -81,13 +81,13 @@ export const verifySession = async () => {
   const cookie = (await cookies()).get("session")?.value;
 
   if (!cookie) {
-    redirect("/");
+    return { isAuth: false };
   }
 
   const session = await decrypt(cookie!);
 
   if (!session) {
-    redirect("/");
+    return { isAuth: false };
   }
 
   return { isAuth: true, userEmail: session.userEmail, userId: session.userId };

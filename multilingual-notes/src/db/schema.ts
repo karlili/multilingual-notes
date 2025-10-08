@@ -19,7 +19,7 @@ export const NoteRepository = pgTable("notes", {
   userId: uuid("userId")
     .notNull()
     .references(() => UserRepository.id),
-  createdAt: timestamp("createdAt", { mode: "date" }).notNull(),
+  createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
 });
 
 export const notesRelations = relations(NoteRepository, ({ one }) => ({

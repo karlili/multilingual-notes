@@ -1,8 +1,8 @@
 "use server";
 
 import { User, VerifiedUser } from "@/domain/User";
-import { Note } from "@/domain/Note";
-import { eq } from "drizzle-orm";
+import { Note, SearchNote } from "@/domain/Note";
+import { eq, count } from "drizzle-orm";
 import { NoteRepository, UserRepository } from "./schema";
 import db from ".";
 
@@ -42,7 +42,15 @@ export const insertUser = async (user: User) => {
   }
 };
 
-export const getNotesTitle = async (userId: string) => {
+export const getNotesTitle = async (
+  userId: string,
+  search?: SearchNote,
+  page: number = 1,
+  pageSize: number = 10,
+) => {
+  const offset = (page - 1) * pageSize;
+
+  // Get paginated notes
   const notes = await db.query.NoteRepository.findMany({
     where: eq(NoteRepository.userId, userId),
     columns: {
@@ -51,13 +59,33 @@ export const getNotesTitle = async (userId: string) => {
       userId: true,
       createdAt: true,
     },
-    orderBy: (NoteRepository, { asc }) => [asc(NoteRepository.createdAt)],
+    orderBy: (NoteRepository, { desc }) => [desc(NoteRepository.createdAt)],
+    limit: pageSize,
+    offset: offset,
   });
 
-  return notes;
+  // Get total count for pagination metadata
+  const [{ value: totalCount }] = await db
+    .select({ value: count() })
+    .from(NoteRepository)
+    .where(eq(NoteRepository.userId, userId));
+
+  const totalPages = Math.ceil(totalCount / pageSize);
+
+  return {
+    notes,
+    pagination: {
+      page,
+      pageSize,
+      totalCount,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
 };
 
-export const getNote = async (noteId: string) => {
+export const getNote = async (noteId: string): Promise<Note> => {
   const note = await db.query.NoteRepository.findFirst({
     where: eq(NoteRepository.id, noteId),
     columns: {
@@ -72,7 +100,8 @@ export const getNote = async (noteId: string) => {
   return note;
 };
 
-export const addNote = async (note: Note) => {
+export const addNote = async (note: Note): Promise<Partial<Note>> => {
+  console.log("addNote", note);
   try {
     const newNote = await db
       .insert(NoteRepository)

@@ -4,11 +4,13 @@ import Link from "next/link";
 import { User, UserSchema } from "@/domain/User";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { authenticateUser } from "@/actions/authentication";
 import { navigate } from "@/actions/navigation";
 
 export default function LoginForm({}) {
+  const router = useRouter();
+
   const {
     register,
     handleSubmit,
@@ -22,7 +24,7 @@ export default function LoginForm({}) {
   const onSubmit = async (data: FormData) => {
     try {
       const result = await authenticateUser(data);
-      navigate("/notes");
+      router.push("/notes");
     } catch (error) {
       console.log(error);
       setError("root", {

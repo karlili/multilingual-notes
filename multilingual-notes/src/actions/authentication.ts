@@ -67,5 +67,5 @@ export async function authenticateUser(formData: FormData) {
 
 export async function logout() {
   await deleteSession();
-  redirect("/login");
+  redirect("/");
 }
