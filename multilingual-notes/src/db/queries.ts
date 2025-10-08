@@ -51,7 +51,7 @@ export const getNotesTitle = async (userId: string) => {
       userId: true,
       createdAt: true,
     },
-    orderBy: (NoteRepository, {asc}) => [asc(NoteRepository.createdAt)]
+    orderBy: (NoteRepository, { asc }) => [asc(NoteRepository.createdAt)],
   });
 
   return notes;

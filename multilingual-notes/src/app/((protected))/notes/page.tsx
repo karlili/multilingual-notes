@@ -1,4 +1,3 @@
-
 import { verifySession } from "@/actions/session";
 
 import NotesList from "@/components/NotesList";
@@ -13,7 +12,6 @@ export default async function Notes() {
     <div className="p-5 flex flex-col gap-5">
       <h1 className="text-5xl">Dashboard</h1>
       <NotesList currentUser={userId} notes={notes} />
-      
     </div>
   );
 }
