@@ -1,9 +1,10 @@
 "use server";
-import NoteDetail from "@/app/((protected))/notes/[note_id]/page";
+
 import { revalidatePath } from "next/cache";
 
+const ENDPOINT = process.env.BACKEND_ENDPOINT;
 export const getSummary = async (noteId: string) => {
-  const response = await fetch("http://localhost:3001/api/summarise", {
+  const response = await fetch(`${ENDPOINT}/api/summarise`, {
     method: "POST",
     body: JSON.stringify({
       noteId: noteId,
@@ -22,8 +23,7 @@ export const getTranslation = async (
   noteId: string,
   targetLanguageCode: string,
 ) => {
-  console.log(noteId, targetLanguageCode);
-  const response = await fetch("http://localhost:3001/api/translate", {
+  const response = await fetch(`${ENDPOINT}/api/translate`, {
     method: "POST",
     body: JSON.stringify({
       noteId: noteId,

@@ -22,21 +22,25 @@ export default async function Notes({}) {
         </div>
       </div>
 
-      {(!notes || notes.length === 0) && <NewNoteForm currentUser={userId!} />}
-
       <div className="flex-1 flex flex-col gap-2">
+        {(!notes || notes.length === 0) && (
+          <NewNoteForm currentUser={userId!} />
+        )}
+
         {notes.map((note) => (
           <NoteItem key={note.id} note={note} />
         ))}
 
-        <div className="flex gap-2">
-          <p>{pagination.totalCount} Notes in total</p>
-          {/* {pagination.hasPreviousPage && <p>Back</p>}
+        {notes && notes.length > 0 && (
+          <div className="flex gap-2">
+            <p>{pagination.totalCount} Notes in total</p>
+            {/* {pagination.hasPreviousPage && <p>Back</p>}
           <p>
             Page {pagination.page} of {pagination.totalPages}
           </p>
           {pagination.hasNextPage && <p>Next</p>} */}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
