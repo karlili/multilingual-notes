@@ -13,25 +13,5 @@ export default async function ProtectedLayout({
     redirect("/");
   }
 
-  const handleLogout = async () => {
-    "use server";
-    await logout();
-  };
-
-  return (
-    <div className="flex flex-col ">
-      {children}
-
-      <footer>
-        {isAuth && (
-          <div className="flex gap-2 place-items-end">
-            <p className="text-xs">Logged in as {userEmail}</p>
-            <p className="text-xs">
-              <button onClick={handleLogout}> Logout </button>
-            </p>
-          </div>
-        )}
-      </footer>
-    </div>
-  );
+  return <div className="flex flex-col ">{children}</div>;
 }

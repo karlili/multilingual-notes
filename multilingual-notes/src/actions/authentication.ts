@@ -3,7 +3,7 @@ import { User, UserSchema } from "@/domain/User";
 import bcrypt from "bcrypt";
 import { createSession, deleteSession } from "./session";
 import { redirect } from "next/navigation";
-import { getUser, insertUser, matchUser } from "@/db/queries";
+import { getUser, insertUser } from "@/db/queries";
 
 export async function createUser(formData: FormData) {
   const validationResult = UserSchema.safeParse(formData);

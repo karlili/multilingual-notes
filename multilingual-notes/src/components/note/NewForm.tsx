@@ -3,6 +3,7 @@ import { navigate } from "@/actions/navigation";
 import { addNote } from "@/db/queries";
 import { Note, NoteSchema } from "@/domain/Note";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 
 import { useForm, SubmitHandler } from "react-hook-form";
 
@@ -61,11 +62,10 @@ export default function NewNoteForm({ currentUser }: NoteFormProps) {
 
           <div className="flex flex-col gap-2 pt-2 pb-2">
             <label htmlFor="content">Content</label>
-            <input
+            <textarea
               {...register("content")}
               id="content"
               name="content"
-              type="text"
               className="border-2 border-gray-300 rounded-md p-2"
             />
             {errors.content && (
@@ -92,13 +92,17 @@ export default function NewNoteForm({ currentUser }: NoteFormProps) {
           </div>
 
           <div className="flex flex-col gap-2 pt-2 pb-2">
-            <button
-              disabled={isSubmitting}
-              type="submit"
-              className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
-            >
-              {isSubmitting ? "Saving Note" : "Save"}
-            </button>
+            <div className="flex justify-between items-center">
+              <button
+                disabled={isSubmitting}
+                type="submit"
+                className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
+              >
+                {isSubmitting ? "Saving Note" : "Save"}
+              </button>
+
+              <Link href="/notes"> Cancel </Link>
+            </div>
             {errors.root && (
               <p className="text-red-500">{errors.root.message}</p>
             )}

@@ -87,5 +87,9 @@ export const verifySession = async () => {
     return { isAuth: false };
   }
 
-  return { isAuth: true, userEmail: session.userEmail, userId: session.userId };
+  return {
+    isAuth: true,
+    userEmail: session.userEmail as string,
+    userId: session.userId as string,
+  };
 };

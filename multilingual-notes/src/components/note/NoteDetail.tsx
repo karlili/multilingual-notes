@@ -29,7 +29,7 @@ export default function ReadOnlyNote({ note }) {
         </div>
       </div>
 
-      <div className="p-5 border-4 border-green-900">
+      <div className="flex flex-col p-5 gap-5 border-4 border-green-900">
         <div className="break-words whitespace-pre-wrap">
           <p className="">{note.content}</p>
         </div>

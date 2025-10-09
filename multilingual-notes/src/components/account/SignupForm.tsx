@@ -5,6 +5,7 @@ import { User, UserSchema } from "@/domain/User";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { SubmitHandler, useForm } from "react-hook-form";
+import { Button } from "../ui/button";
 
 export default function SignupForm() {
   const {
@@ -63,13 +64,9 @@ export default function SignupForm() {
             )}
           </div>
           <div className="flex flex-col gap-2 pt-2 pb-2">
-            <button
-              disabled={isSubmitting}
-              type="submit"
-              className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
-            >
+            <Button variant="outline" disabled={isSubmitting} type="submit">
               {isSubmitting ? "Creating Account" : "Create Account"}
-            </button>
+            </Button>
             {errors.root && (
               <p className="text-red-500">{errors.root.message}</p>
             )}
