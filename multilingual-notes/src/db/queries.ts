@@ -110,7 +110,35 @@ export const addNote = async (note: Note): Promise<Partial<Note>> => {
 
     return newNote;
   } catch (error) {
+    console.log("Failed to adding note");
+    throw error;
+  }
+};
+
+export const saveNote = async (note: Note): Promise<Partial<Note>> => {
+  try {
+    const updatedNote = await db
+      .update(NoteRepository)
+      .set({ ...note })
+      .where(eq(NoteRepository.id, note.id))
+      .returning({ id: NoteRepository.id, title: NoteRepository.title });
+
+    return updatedNote;
+  } catch (error) {
     console.log("Failed to saving note");
+    throw error;
+  }
+};
+
+export const deleteNote = async (noteId: string): Promise<boolean> => {
+  try {
+    const deleteNote = await db
+      .delete(NoteRepository)
+      .where(eq(NoteRepository.id, noteId));
+
+    return true;
+  } catch (error) {
+    console.log("Failed to deleting note");
     throw error;
   }
 };

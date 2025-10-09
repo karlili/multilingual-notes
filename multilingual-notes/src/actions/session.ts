@@ -1,9 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import { redirect } from "next/navigation";
-
-// import { SessionPayload } from '@/app/lib/definitions'
 
 const secretKey = process.env.SESSION_SECRET;
 const encodedKey = new TextEncoder().encode(secretKey);

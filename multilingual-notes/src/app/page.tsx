@@ -1,5 +1,5 @@
 import { verifySession } from "@/actions/session";
-import LoginForm from "@/components/LoginForm";
+import LoginForm from "@/components/account/LoginForm";
 import { redirect } from "next/navigation";
 
 export default async function Home() {

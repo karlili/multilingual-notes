@@ -1,4 +1,4 @@
-import SignupForm from "@/components/SignupForm";
+import SignupForm from "@/components/account/SignupForm";
 
 export default function NewAccount() {
   return <SignupForm />;

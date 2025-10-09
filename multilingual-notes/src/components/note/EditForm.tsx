@@ -1,36 +1,41 @@
 "use client";
 import { navigate } from "@/actions/navigation";
-import { addNote } from "@/db/queries";
+import { saveNote } from "@/db/queries";
 import { Note, NoteSchema } from "@/domain/Note";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 
 import { useForm, SubmitHandler } from "react-hook-form";
 
 type NoteFormProps = {
-  currentUser: string;
+  note: Note;
 };
 
-export default function NoteForm({ currentUser }: NoteFormProps) {
+export default function NoteEditForm({ note }: NoteFormProps) {
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<Note>({
-    defaultValues: {},
+    defaultValues: {
+      title: note.title,
+      content: note.content,
+      languageCode: note.languageCode,
+    },
     resolver: zodResolver(NoteSchema),
   });
 
   const onSubmit: SubmitHandler<Note> = async (data: FormData) => {
     const submitData = {
+      ...note, //this will keep the id, userId and createDate
       ...data,
-      userId: currentUser,
     };
     console.log(submitData);
     try {
-      const newNote = await addNote(submitData);
+      const newNote = await saveNote(submitData);
       console.log(newNote);
-      navigate("/notes");
+      navigate(`/notes/${note.id}`);
     } catch (error) {
       console.error(error);
       setError("root", {
@@ -40,9 +45,9 @@ export default function NoteForm({ currentUser }: NoteFormProps) {
   };
 
   return (
-    <div className="font-sans items-center justify-items-center max-h-screen p-8 gap-16 sm:p-20">
+    <div className="font-sans max-h-screen p-8 gap-16 sm:p-20">
       <div className=" rounded-md flex flex-col gap-5">
-        <h2 className="text-2xl">New Note</h2>
+        <h2 className="text-2xl">Edit Note</h2>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-5 pt-2 pb-2">
@@ -61,11 +66,10 @@ export default function NoteForm({ currentUser }: NoteFormProps) {
 
           <div className="flex flex-col gap-2 pt-2 pb-2">
             <label htmlFor="content">Content</label>
-            <input
+            <textarea
               {...register("content")}
               id="content"
               name="content"
-              type="text"
               className="border-2 border-gray-300 rounded-md p-2"
             />
             {errors.content && (
@@ -92,13 +96,17 @@ export default function NoteForm({ currentUser }: NoteFormProps) {
           </div>
 
           <div className="flex flex-col gap-2 pt-2 pb-2">
-            <button
-              disabled={isSubmitting}
-              type="submit"
-              className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
-            >
-              {isSubmitting ? "Saving Note" : "Save"}
-            </button>
+            <div className="flex justify-between items-center">
+              <button
+                disabled={isSubmitting}
+                type="submit"
+                className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
+              >
+                {isSubmitting ? "Saving Note" : "Save"}
+              </button>
+
+              <Link href={`/notes/${note.id}`}> Cancel </Link>
+            </div>
             {errors.root && (
               <p className="text-red-500">{errors.root.message}</p>
             )}
