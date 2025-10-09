@@ -100,7 +100,7 @@ export default function NoteEditForm({ note }: NoteFormProps) {
               <button
                 disabled={isSubmitting}
                 type="submit"
-                className="border-2 border-gray-300 bg-gray-800 rounded-md p-2"
+                className="border-2 border-gray-300 rounded-md p-2"
               >
                 {isSubmitting ? "Saving Note" : "Save"}
               </button>

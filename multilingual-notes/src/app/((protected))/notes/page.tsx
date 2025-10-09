@@ -24,7 +24,7 @@ export default async function Notes({}) {
 
       {(!notes || notes.length === 0) && <NewNoteForm currentUser={userId!} />}
 
-      <div className="flex-1 flex flex-col divide-y divide-slate-500 gap-2">
+      <div className="flex-1 flex flex-col gap-2">
         {notes.map((note) => (
           <NoteItem key={note.id} note={note} />
         ))}

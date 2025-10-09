@@ -1,6 +1,7 @@
 import ReadOnlyNote from "@/components/note/NoteDetail";
 import { getNote } from "@/db/queries";
 import { Note } from "@/domain/Note";
+import { Suspense } from "react";
 
 type NoteDetailProps = {
   params: { note_id?: string };
@@ -14,5 +15,9 @@ export default async function NoteDetail({ params }: NoteDetailProps) {
 
   if (!fullNote) <p>No Note Found</p>;
 
-  return <ReadOnlyNote note={fullNote} />;
+  return (
+    <Suspense>
+      <ReadOnlyNote note={fullNote} />
+    </Suspense>
+  );
 }
