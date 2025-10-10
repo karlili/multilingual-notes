@@ -34,7 +34,7 @@ export default function NoteEditForm({ note }: NoteFormProps) {
     console.log(submitData);
     try {
       const newNote = await saveNote(submitData);
-      console.log(newNote);
+
       navigate(`/notes/${note.id}`);
     } catch (error) {
       console.error(error);

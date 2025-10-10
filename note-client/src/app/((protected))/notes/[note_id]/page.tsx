@@ -2,9 +2,8 @@ import { verifySession } from "@/actions/session";
 import ReadOnlyNote from "@/components/note/NoteDetail";
 import { getNote } from "@/db/queries";
 import { Note } from "@/domain/Note";
-import { ConsoleLogWriter } from "drizzle-orm";
+
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
 type NoteDetailProps = {
   params: { note_id?: string };
