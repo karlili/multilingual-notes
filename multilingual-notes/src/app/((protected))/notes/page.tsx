@@ -1,21 +1,44 @@
 import { verifySession } from "@/actions/session";
 import NewNoteForm from "@/components/note/NewForm";
 import NoteItem from "@/components/note/NoteItem";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 import { getNotesTitle } from "@/db/queries";
 import Link from "next/link";
+import { Suspense } from "react";
 
-export default async function Notes({}) {
+export default async function Notes({
+  searchParams,
+}: {
+  searchParams?: { page?: string };
+}) {
   const { userId } = await verifySession();
 
-  const { notes, pagination } = await getNotesTitle(userId!);
+  const { page } = await searchParams;
+
+  const currentPage = Number(page ?? "1") || 1;
+
+  const { notes, pagination } = await getNotesTitle(
+    userId!,
+    undefined,
+    currentPage,
+  );
 
   return (
     <div className="flex flex-col md:flex-row border-2 border-slate-500 rounded-xl p-5 gap-5">
       <div className="w-[300px] flex flex-col gap-5  m-2">
         <div className="flex flex-col gap-5 items-start">
           <h2 className="text-2xl">All Notes</h2>
-
+          <p className="-mt-4 font-light text-sm">
+            {pagination.totalCount} Notes in total
+          </p>
           <Link href="/notes/new">Create new Notes</Link>
 
           {/* <SearchForm onSearch={()=> null} /> */}
@@ -27,20 +50,62 @@ export default async function Notes({}) {
           <NewNoteForm currentUser={userId!} />
         )}
 
-        {notes.map((note) => (
-          <NoteItem key={note.id} note={note} />
-        ))}
+        <Suspense>
+          {notes.map((note) => (
+            <NoteItem key={note.id} note={note} />
+          ))}
 
-        {notes && notes.length > 0 && (
-          <div className="flex gap-2">
-            <p>{pagination.totalCount} Notes in total</p>
-            {/* {pagination.hasPreviousPage && <p>Back</p>}
-          <p>
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-          {pagination.hasNextPage && <p>Next</p>} */}
-          </div>
-        )}
+          {notes && notes.length > 0 && (
+            <div className="flex flex-col gap-2 items-start">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href={`/notes?page=${Math.max(1, pagination.page - 1)}`}
+                      aria-disabled={!pagination.hasPreviousPage}
+                      className={
+                        !pagination.hasPreviousPage
+                          ? "pointer-events-none opacity-50"
+                          : ""
+                      }
+                    />
+                  </PaginationItem>
+
+                  <PaginationItem>
+                    <PaginationLink
+                      isActive
+                      href={`/notes?page=${pagination.page}`}
+                    >
+                      {pagination.page}
+                    </PaginationLink>
+                  </PaginationItem>
+
+                  {pagination.hasNextPage && (
+                    <PaginationItem>
+                      <PaginationLink
+                        href={`/notes?page=${pagination.page + 1}`}
+                      >
+                        {pagination.page + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )}
+
+                  <PaginationItem>
+                    <PaginationNext
+                      href={`/notes?page=${Math.min(pagination.totalPages, pagination.page + 1)}`}
+                      aria-disabled={!pagination.hasNextPage}
+                      className={
+                        !pagination.hasNextPage
+                          ? "pointer-events-none opacity-50"
+                          : ""
+                      }
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
+        </Suspense>
       </div>
     </div>
   );
