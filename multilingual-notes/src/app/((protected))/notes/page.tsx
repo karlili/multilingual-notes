@@ -38,7 +38,8 @@ export default async function Notes({
         <div className="flex flex-col gap-5 items-start">
           <h2 className="text-2xl">All Notes</h2>
           <p className="-mt-4 font-light text-sm">
-            {pagination.totalCount} Notes in total
+            Showing {pagination.totalCount} Notes in total, <br />
+            with {pagination.pageSize} notes per page
           </p>
           <Link href="/notes/new">Create new Notes</Link>
 
