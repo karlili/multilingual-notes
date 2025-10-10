@@ -16,7 +16,7 @@ export const NoteSchema = z.object({
 export type Note = z.infer<typeof NoteSchema>;
 
 export const SearchNoteSchema = z.object({
-  languageCode: z.string().trim(),
+  languageCode: z.string().trim().optional(),
   title: z.string().max(255, { message: "Title too long" }).trim().optional(),
 });
 

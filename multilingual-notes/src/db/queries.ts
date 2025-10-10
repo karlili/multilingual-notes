@@ -2,7 +2,7 @@
 
 import { User, VerifiedUser } from "@/domain/User";
 import { Note, SearchNote } from "@/domain/Note";
-import { eq, count } from "drizzle-orm";
+import { and, count, eq, ilike } from "drizzle-orm";
 import { NoteRepository, UserRepository } from "./schema";
 import db from ".";
 
@@ -44,15 +44,24 @@ export const insertUser = async (user: User) => {
 
 export const getNotesTitle = async (
   userId: string,
-  search?: SearchNote,
+  searchParam?: SearchNote,
   page: number = 1,
   pageSize: number = 10,
 ) => {
   const offset = (page - 1) * pageSize;
 
+  // Build composite filters with a user to start with
+  const filters = [eq(NoteRepository.userId, userId)] as any[];
+  if (searchParam?.languageCode) {
+    filters.push(eq(NoteRepository.languageCode, searchParam.languageCode));
+  }
+  if (searchParam?.title) {
+    filters.push(ilike(NoteRepository.title, `%${searchParam.title}%`));
+  }
+
   // Get paginated notes
   const notes = await db.query.NoteRepository.findMany({
-    where: eq(NoteRepository.userId, userId),
+    where: and(...filters),
     columns: {
       id: true,
       title: true,
@@ -68,7 +77,7 @@ export const getNotesTitle = async (
   const [{ value: totalCount }] = await db
     .select({ value: count() })
     .from(NoteRepository)
-    .where(eq(NoteRepository.userId, userId));
+    .where(and(...filters));
 
   const totalPages = Math.ceil(totalCount / pageSize);
 

@@ -1,6 +1,7 @@
 import { verifySession } from "@/actions/session";
 import NewNoteForm from "@/components/note/NewForm";
 import NoteItem from "@/components/note/NoteItem";
+import SearchForm from "@/components/SearchForm";
 import {
   Pagination,
   PaginationContent,
@@ -17,17 +18,17 @@ import { Suspense } from "react";
 export default async function Notes({
   searchParams,
 }: {
-  searchParams?: { page?: string };
+  searchParams?: { page?: string; languageCode?: string; title?: string };
 }) {
   const { userId } = await verifySession();
 
-  const { page } = await searchParams;
+  const { page, languageCode, title } = await searchParams;
 
   const currentPage = Number(page ?? "1") || 1;
 
   const { notes, pagination } = await getNotesTitle(
     userId!,
-    undefined,
+    languageCode || title ? { languageCode, title } : undefined,
     currentPage,
   );
 
@@ -41,7 +42,7 @@ export default async function Notes({
           </p>
           <Link href="/notes/new">Create new Notes</Link>
 
-          {/* <SearchForm onSearch={()=> null} /> */}
+          <SearchForm initialLanguageCode={languageCode} initialTitle={title} />
         </div>
       </div>
 
@@ -61,7 +62,7 @@ export default async function Notes({
                 <PaginationContent>
                   <PaginationItem>
                     <PaginationPrevious
-                      href={`/notes?page=${Math.max(1, pagination.page - 1)}`}
+                      href={`/notes?page=${Math.max(1, pagination.page - 1)}${languageCode ? `&languageCode=${languageCode}` : ""}${title ? `&title=${encodeURIComponent(title)}` : ""}`}
                       aria-disabled={!pagination.hasPreviousPage}
                       className={
                         !pagination.hasPreviousPage
@@ -74,7 +75,7 @@ export default async function Notes({
                   <PaginationItem>
                     <PaginationLink
                       isActive
-                      href={`/notes?page=${pagination.page}`}
+                      href={`/notes?page=${pagination.page}${languageCode ? `&languageCode=${languageCode}` : ""}${title ? `&title=${encodeURIComponent(title)}` : ""}`}
                     >
                       {pagination.page}
                     </PaginationLink>
@@ -83,7 +84,7 @@ export default async function Notes({
                   {pagination.hasNextPage && (
                     <PaginationItem>
                       <PaginationLink
-                        href={`/notes?page=${pagination.page + 1}`}
+                        href={`/notes?page=${pagination.page + 1}${languageCode ? `&languageCode=${languageCode}` : ""}${title ? `&title=${encodeURIComponent(title)}` : ""}`}
                       >
                         {pagination.page + 1}
                       </PaginationLink>
@@ -92,7 +93,7 @@ export default async function Notes({
 
                   <PaginationItem>
                     <PaginationNext
-                      href={`/notes?page=${Math.min(pagination.totalPages, pagination.page + 1)}`}
+                      href={`/notes?page=${Math.min(pagination.totalPages, pagination.page + 1)}${languageCode ? `&languageCode=${languageCode}` : ""}${title ? `&title=${encodeURIComponent(title)}` : ""}`}
                       aria-disabled={!pagination.hasNextPage}
                       className={
                         !pagination.hasNextPage
