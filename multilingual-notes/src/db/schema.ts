@@ -28,3 +28,22 @@ export const notesRelations = relations(NoteRepository, ({ one }) => ({
     references: [UserRepository.id],
   }),
 }));
+
+export const NoteSummaryRepository = pgTable("notes-summary", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  noteId: uuid("noteId")
+    .notNull()
+    .references(() => NoteRepository.id),
+  summary: text("summary"),
+  createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+});
+
+export const NoteTranslationRepository = pgTable("notes-summary", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  noteId: uuid("noteId")
+    .notNull()
+    .references(() => NoteRepository.id),
+  targetLanguageCode: varchar("targetLanguageCode", { length: 3 }).notNull(),
+  translatedText: text("translatedText"),
+  createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+});
