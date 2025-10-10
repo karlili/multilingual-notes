@@ -28,8 +28,9 @@ Note that the generated translation and summarisation are running on free servic
 ### What you need to have
 - You will need to have docker to run the project locally.
 - Configure the environment variables needed 
->  1. `POSTGRES_PASSWORD` which is currently defaulted as passw0rd
->  2. `HF_TOKEN` which you will need to get from huggingface.co with your own account
+> 1. `POSTGRES_PASSWORD` which is currently defaulted as passw0rd
+> 2. `HF_TOKEN` which you will need to get from huggingface.co with your own account
+> 3. `SESSION_SECRET`for the JWT encryption secret is currently set to `SUPER_secret_KeY` 
 
 
 There is a docker-compose.yml file at the project root. Both note-server, note-client and the postgres database will build, startup and run after you execute this command
