@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const NoteSummarySchema = z.object({
-  id: z.string(),
+  id: z.string().optional(),
   noteId: z.string(),
   summary: z.string(),
   createdAt: z.date(),
