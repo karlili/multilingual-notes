@@ -38,7 +38,7 @@ export const NoteSummaryRepository = pgTable("notes-summary", {
   createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
 });
 
-export const NoteTranslationRepository = pgTable("notes-summary", {
+export const NoteTranslationRepository = pgTable("notes-translation", {
   id: uuid("id").defaultRandom().primaryKey(),
   noteId: uuid("noteId")
     .notNull()
