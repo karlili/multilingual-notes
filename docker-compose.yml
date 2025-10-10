@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:13.22-alpine3.21
+    ports:
+      - "5432:5432"
+    restart: always  
+    environment:
+      - "POSTGRES_PASSWORD=passw0rd"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s  
+
+  notes-server:
+    build:
+      context: ./note-server
+      dockerfile: ./Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - "DATABASE_URL=postgresql://postgres:passw0rd@postgres:5432/postgres"
+      - "HF_TOKEN=<YOUR_OWN_HF_TOKEN>"
+    healthcheck:
+      test: ["CMD-SHELL", "curl http://notes-server:3001/health"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s  
+    command: >
+      sh -c "npm run dev"    
+
+    depends_on:
+      - postgres
+
+  notes-client:
+    build:
+      context: ./note-client
+      dockerfile: ./Dockerfile 
+    environment:
+      - "SESSION_SECRET=SUPER_secret_KeY"
+      - "BACKEND_ENDPOINT=http://notes-server:3001"
+      - "DATABASE_URL=postgresql://postgres:passw0rd@postgres:5432/postgres"  
+    ports:
+      - "3000:3000"
+    command: >
+      sh -c "npx drizzle-kit migrate && npm run dev"    
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: true
+
+networks:
+  default:
+    driver: bridge
+    name: multilingal-notes
