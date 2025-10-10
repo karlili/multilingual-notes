@@ -47,11 +47,13 @@ app.post("/api/translate", async (req: Request, res: Response) => {
     ...(validationResult.data as TransaltionRequestPayload),
   };
 
+  console.log("translation", parsedPayload);
+
   // Fetch the note from database
   try {
     const note = await getNote(parsedPayload.noteId);
 
-    if (!note) {
+    if (!note || !note.content) {
       res.status(500).json({
         error: true,
         message: "No note is found with the given information",
@@ -75,9 +77,9 @@ app.post("/api/translate", async (req: Request, res: Response) => {
         },
         method: "POST",
         body: JSON.stringify({
-          inputs: `${note?.content}`,
+          inputs: `${note!.content}`,
           parameters: {
-            // src_lang: note?.languageCode,
+            src_lang: note?.languageCode,
             tgt_lang: parsedPayload.targetLanguageCode,
           },
         }),
@@ -85,7 +87,6 @@ app.post("/api/translate", async (req: Request, res: Response) => {
     );
     const result: any = await hfResponse.json();
     console.log("huggingface", result);
-    // return result;
 
     /**
      * *******************************************
@@ -97,7 +98,7 @@ app.post("/api/translate", async (req: Request, res: Response) => {
       payload: {
         ...parsedPayload,
         originalLanguage: note?.languageCode,
-        translatedText: result[0].translation_text,
+        translatedText: `[mocking ${parsedPayload.targetLanguageCode} translation] ${result[0].translation_text}`,
         generatedAt: new Date().toUTCString(),
       },
     });
