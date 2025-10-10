@@ -6,7 +6,6 @@ export default function SearchForm({
   initialLanguageCode,
   initialTitle,
 }: {
-  onSearch: () => void;
   initialLanguageCode?: string;
   initialTitle?: string;
 }) {
@@ -14,23 +13,25 @@ export default function SearchForm({
     <form action={searchNotes} className="">
       <div className="flex flex-col gap-2 items-start">
         <h1 className="text-xl">Filters</h1>
-        <select
-          name="languageCode"
-          defaultValue={initialLanguageCode ?? ""}
-          className="border-2 border-gray-300 rounded-md p-2"
-        >
-          <option value=""> All languages</option>
-          <option value="en"> English</option>
-          <option value="es"> Spanish</option>
-          <option value="fr"> French</option>
-        </select>
-        <input
-          type="text"
-          name="title"
-          defaultValue={initialTitle ?? ""}
-          className="border-2 border-gray-300 rounded-md p-2"
-          placeholder="Search Title"
-        />
+        <div className="flex md:flex-col gap-2 items-center md:items-start">
+          <select
+            name="languageCode"
+            defaultValue={initialLanguageCode ?? ""}
+            className="border-2 border-gray-300 rounded-md p-2"
+          >
+            <option value=""> All languages</option>
+            <option value="en"> English</option>
+            <option value="es"> Spanish</option>
+            <option value="fr"> French</option>
+          </select>
+          <input
+            type="text"
+            name="title"
+            defaultValue={initialTitle ?? ""}
+            className="border-2 border-gray-300 rounded-md p-2"
+            placeholder="Search Title"
+          />
+        </div>
         <Button type="submit" variant="outline">
           Search
         </Button>

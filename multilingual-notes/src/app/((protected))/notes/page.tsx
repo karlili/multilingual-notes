@@ -42,7 +42,11 @@ export default async function Notes({
           </p>
           <Link href="/notes/new">Create new Notes</Link>
 
-          <SearchForm initialLanguageCode={languageCode} initialTitle={title} />
+          <SearchForm
+            key={`${languageCode ?? ""}-${title ?? ""}`}
+            initialLanguageCode={languageCode}
+            initialTitle={title}
+          />
         </div>
       </div>
 

@@ -1,14 +1,36 @@
 "use client";
 import { getSummary, getTranslation } from "@/actions/lexical";
 import { deleteNote } from "@/db/queries";
-import { startTransition, Suspense, useActionState } from "react";
+import {
+  startTransition,
+  Suspense,
+  useActionState,
+  useEffect,
+  useState,
+} from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import {
+  getLanguageName,
+  supportedLanguageCodes,
+} from "@/util/languageCodeMapping";
 
 export default function ReadOnlyNote({ note }) {
   const router = useRouter();
+  const [selectedLanguageCode, setSelectedLanguageCode] = useState<
+    string | null
+  >(null);
+  const [pendingLanguageCode, setPendingLanguageCode] = useState<string | null>(
+    null,
+  );
 
   const handleDelete = async () => {
     if (confirm("Are you sure you want to delete this note?")) {
@@ -32,12 +54,19 @@ export default function ReadOnlyNote({ note }) {
       return await getTranslation(note.id, targetLanguageCode);
     }, null);
 
+  useEffect(() => {
+    if (!isTranslationPending && pendingLanguageCode) {
+      setSelectedLanguageCode(pendingLanguageCode);
+      setPendingLanguageCode(null);
+    }
+  }, [isTranslationPending, pendingLanguageCode]);
+
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between bg-green-600">
         <div className="flex flex-col p-5">
           <h1 className="text-2xl">{note.title}</h1>
-          <p>{note.languageCode}</p>
+          <p>{getLanguageName(note.languageCode)}</p>
         </div>
         <div className="flex gap-5 p-5">
           <Link href={`/notes/${note.id}/edit`}>Edit</Link>
@@ -49,6 +78,7 @@ export default function ReadOnlyNote({ note }) {
 
       <div className="flex items-start p-5 gap-5 border-l-4 border-r-4 border-green-600">
         <Button
+          disabled={isSummaryPending}
           variant="outline"
           onClick={() =>
             startTransition(() => handleSummarise({ action: "summarise" }))
@@ -57,16 +87,32 @@ export default function ReadOnlyNote({ note }) {
           {isSummaryPending ? "Summarising..." : "Summarise Note"}
         </Button>
 
-        <Button
-          variant="outline"
-          onClick={() =>
-            startTransition(() =>
-              handleTranslation({ targetLanguageCode: "de" }),
-            )
-          }
-        >
-          {isTranslationPending ? "Translating..." : "Translate Note"}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button disabled={isTranslationPending} variant="outline">
+              {isTranslationPending
+                ? `Translating to ${getLanguageName(pendingLanguageCode ?? selectedLanguageCode ?? "")}...`
+                : selectedLanguageCode
+                  ? `Translate to ${getLanguageName(selectedLanguageCode)}`
+                  : "Translate Note"}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {supportedLanguageCodes().map((code) => (
+              <DropdownMenuItem
+                key={code}
+                onClick={() => {
+                  setPendingLanguageCode(code);
+                  startTransition(() => {
+                    handleTranslation({ targetLanguageCode: code });
+                  });
+                }}
+              >
+                {getLanguageName(code)}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="flex flex-col p-5 gap-5 border-l-4 border-r-4 border-b-4 border-green-600">
@@ -129,7 +175,8 @@ const TranslationContent = ({ translations, handleAction }) => {
     <div className="md:flex-1 break-words overflow-wrap-anywhere">
       <div className="flex place-content-between">
         <h1 className="text-xl font-bold mb-2">
-          Translated Text in {translations.payload.targetLanguageCode}
+          Translated Text in{" "}
+          {getLanguageName(translations.payload.targetLanguageCode)}
         </h1>
         <Button
           size="sm"
