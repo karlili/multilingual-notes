@@ -51,7 +51,7 @@ export const getNotesTitle = async (
   const offset = (page - 1) * pageSize;
 
   // Build composite filters with a user to start with
-  const filters = [eq(NoteRepository.userId, userId)] as any[];
+  const filters = [eq(NoteRepository.userId, userId)];
   if (searchParam?.languageCode) {
     filters.push(eq(NoteRepository.languageCode, searchParam.languageCode));
   }
@@ -94,9 +94,16 @@ export const getNotesTitle = async (
   };
 };
 
-export const getNote = async (noteId: string): Promise<Note> => {
+export const getNote = async (
+  userId: string,
+  noteId: string,
+): Promise<Note> => {
+  const filters = [
+    eq(NoteRepository.userId, userId),
+    eq(NoteRepository.id, noteId),
+  ];
   const note = await db.query.NoteRepository.findFirst({
-    where: eq(NoteRepository.id, noteId),
+    where: and(...filters),
     columns: {
       id: true,
       title: true,
